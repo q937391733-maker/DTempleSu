@@ -6,12 +6,15 @@ on:
 
 jobs:
   build:
-  runs-on: macos-15
+    runs-on: macos-15
     steps:
       - uses: actions/checkout@v4
 
       - name: Install dependencies
-        run: brew install ldid llvm
+        run: |
+          brew unlink ldid || true
+          brew install ldid-procursus
+          brew link --overwrite ldid-procursus || true
 
       - name: Build dylib
         run: |
@@ -30,7 +33,7 @@ jobs:
             Tweak.m Sources/*.m \
             -o DTempleSu.dylib
 
-          llvm-strip -x DTempleSu.dylib
+          xcrun strip -x DTempleSu.dylib || true
           ldid -S DTempleSu.dylib
 
       - name: Upload artifact
